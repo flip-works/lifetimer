@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life Timer - あなたの残り時間</title>
+<meta name="description" content="36の問いが、あなたの残りの日数を浮かび上がらせます。">
+<meta property="og:title" content="Life Timer - あなたの残り時間を、知っていますか。">
+<meta property="og:description" content="36の問いから推定する、あなたに残された日数。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:#faf6f0;font-family:'Shippori Mincho',serif;color:#2a2420;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;position:relative;overflow-x:hidden}
+.ey{font-size:10px;letter-spacing:.3em;color:#a09080;font-family:'DM Sans',sans-serif;text-transform:uppercase;margin-bottom:24px;user-select:none}
+.ph{display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:60vh}
+.ph.on{display:flex;animation:fu .7s ease-out forwards}
+.bp{padding:15px 48px;background:#2a2420;color:#faf6f0;border:none;border-radius:50px;font-size:13px;font-family:'Shippori Mincho',serif;cursor:pointer;transition:all .3s ease;letter-spacing:.15em}
+.bp:hover{opacity:.85}.bp:disabled{opacity:.3;pointer-events:none}
+.bs{padding:12px 36px;background:transparent;color:#6a5a4a;border:1px solid rgba(160,130,100,.25);border-radius:50px;font-size:12px;font-family:'Shippori Mincho',serif;cursor:pointer;letter-spacing:.15em}
+.gb{flex:1;padding:12px 0;background:rgba(255,255,255,.4);border:1px solid rgba(160,130,100,.15);border-radius:8px;font-size:13px;font-family:'Shippori Mincho',serif;color:#6a5a4a;cursor:pointer;transition:all .3s ease}
+.gb.on{background:rgba(184,144,112,.15);border-color:rgba(160,120,80,.4);color:#3a2e24;font-weight:600}
+.lk{border-radius:50%;cursor:pointer;padding:0;flex-shrink:0;background:rgba(255,255,255,.3);border:1.5px solid rgba(160,130,100,.3);width:24px;height:24px;transition:none}
+.lk:hover{transform:scale(1.3)!important;background:rgba(184,144,112,.2)!important}
+.lk.sel{background:linear-gradient(135deg,#b89070,#a07855)!important;border:none!important;box-shadow:0 2px 12px rgba(160,120,80,.3)}
+.in{width:100px;padding:12px 16px;background:rgba(255,255,255,.5);border:1px solid rgba(160,130,100,.2);border-radius:8px;font-size:22px;font-family:'Cormorant Garamond',serif;text-align:center;color:#2a2420;outline:none;-moz-appearance:textfield}
+.in::-webkit-inner-spin-button,.in::-webkit-outer-spin-button{-webkit-appearance:none}
+.amb{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.ct{position:relative;z-index:1;max-width:520px;width:100%}
+.tb{position:fixed;top:0;left:0;right:0;height:2px;background:rgba(160,130,100,.08);z-index:100;display:none}
+.tbf{height:100%;background:linear-gradient(90deg,#c4a07a,#a07855);transition:width .6s ease;width:0}
+.num-pulse{animation:numGlow 4s ease-in-out infinite}
+@keyframes numGlow{0%,100%{opacity:1}50%{opacity:.55;text-shadow:0 0 20px rgba(184,144,112,.15)}}
+.cd-fall{animation:cdFallIn .8s ease-out forwards}
+@keyframes cdFallIn{0%{transform:translateY(-30px);opacity:0}60%{transform:translateY(4px);opacity:1}100%{transform:translateY(0);opacity:1}}
+.org-blob{animation:blobDrift linear infinite,blobMorph 15s ease-in-out infinite}
+@keyframes blobDrift{0%{transform:translate(0,0) scale(1)}20%{transform:translate(40px,-30px) scale(1.05)}40%{transform:translate(-20px,-60px) scale(.95)}60%{transform:translate(30px,-20px) scale(1.08)}80%{transform:translate(-40px,10px) scale(.97)}100%{transform:translate(0,0) scale(1)}}
+@keyframes blobMorph{0%,100%{border-radius:40% 60% 55% 45%/50% 40% 60% 50%}25%{border-radius:55% 45% 40% 60%/60% 55% 45% 40%}50%{border-radius:45% 55% 60% 40%/40% 60% 50% 55%}75%{border-radius:60% 40% 45% 55%/55% 45% 40% 60%}}
+.hg-flip{animation:hgFlip .8s ease-in-out forwards}
+@keyframes hgFlip{0%{transform:rotate(0)}50%{transform:rotate(90deg)}100%{transform:rotate(180deg)}}
+.hg-rock{animation:hgRock 3s ease-in-out infinite}
+@keyframes hgRock{0%,100%{transform:rotate(0)}25%{transform:rotate(3deg)}75%{transform:rotate(-3deg)}}
+.sand-top{height:18px;animation:sandT 2.5s ease-in infinite}
+@keyframes sandT{0%{height:18px}100%{height:3px}}
+.sand-stream{animation:streamP 1.2s ease-in-out infinite}
+@keyframes streamP{0%,100%{opacity:.3;transform:scaleY(.8)}50%{opacity:.7;transform:scaleY(1.1)}}
+.sand-bot{height:2px;animation:sandB 2.5s ease-out infinite}
+@keyframes sandB{0%{height:2px}100%{height:16px}}
+.sand-stream-r{animation:streamPR 1.5s ease-in-out infinite}
+@keyframes streamPR{0%,100%{opacity:.3;transform:scaleY(.85)}50%{opacity:.6;transform:scaleY(1.1)}}
+.sc-fill{animation:fillIn 1.2s ease-out forwards;transform-origin:left}
+@keyframes fillIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes fu{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes amb{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-15px) scale(1.03)}}
+@keyframes breathe{0%,100%{opacity:.5}50%{opacity:1}}
+</style>
+</head>
+<body>
+
+<div class="amb" id="ambientBg"></div>
+<div class="tb" id="topBar"><div class="tbf" id="topBarFill"></div></div>
+
+<div class="ct" id="app">
+<!-- INTRO -->
+<div class="ph on" id="p-intro">
+<p class="ey">LIFE TIMER</p>
+<h1 style="font-size:clamp(26px,5.5vw,38px);font-weight:400;line-height:1.9;margin-bottom:28px;letter-spacing:.05em">あなたの<span style="font-weight:700">残り時間</span>を、<br>知っていますか。</h1>
+<p style="font-size:13px;line-height:2.2;color:#8a7a6a;margin-bottom:56px;max-width:340px">36の問いが、あなたの「残りの日数」を<br>浮かび上がらせます。</p>
+<button class="bp" onclick="go('profile')">はじめる</button>
+<p style="font-size:10px;color:#b0a090;margin-top:20px;font-family:'DM Sans',sans-serif">※ 医学的な診断ではありません</p>
+</div>
+
+<!-- PROFILE -->
+<div class="ph" id="p-profile">
+<p class="ey">BASIC INFO</p>
+<h2 style="font-size:22px;font-weight:500;margin-bottom:48px;letter-spacing:.05em">まず、あなたのことを。</h2>
+<div style="text-align:left;max-width:320px;width:100%;margin:0 auto 48px">
+<label style="font-size:11px;color:#a09080;letter-spacing:.1em;display:block;margin-bottom:10px;font-family:'DM Sans',sans-serif">年齢</label>
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:32px"><input type="number" id="iAge" class="in" placeholder="30"><span style="font-size:14px;color:#8a7a6a">歳</span></div>
+<label style="font-size:11px;color:#a09080;letter-spacing:.1em;display:block;margin-bottom:10px;font-family:'DM Sans',sans-serif">性別</label>
+<div style="display:flex;gap:10px" id="gBtns">
+<button class="gb" onclick="selG(this,'男性')">男性</button>
+<button class="gb" onclick="selG(this,'女性')">女性</button>
+<button class="gb" onclick="selG(this,'その他')">その他</button>
+</div></div>
+<button class="bp" id="bStart" disabled onclick="startQ()">36の問いへ</button>
+</div>
+
+<!-- CAT INTRO -->
+<div class="ph" id="p-catIntro">
+<p class="ey" id="catN"></p>
+<h2 id="catJ" style="font-family:'Cormorant Garamond','Georgia','Shippori Mincho',serif;font-size:clamp(48px,12vw,80px);font-weight:300;letter-spacing:.15em;margin-bottom:12px"></h2>
+<p class="ey" style="font-size:10px" id="catE"></p>
+<p id="catS" style="font-size:14px;color:#8a7a6a;margin-bottom:48px;line-height:2"></p>
+<button class="bs" onclick="go('question')">はじめる</button>
+</div>
+
+<!-- QUESTION -->
+<div class="ph" id="p-question">
+<div style="display:flex;justify-content:space-between;align-items:center;width:100%;max-width:480px;margin-bottom:12px">
+<p class="ey" style="margin:0" id="qCat"></p><p class="ey" style="margin:0" id="qNum"></p></div>
+<div style="width:100%;max-width:480px;height:1px;background:rgba(160,130,100,.12);margin-bottom:48px"><div id="qBar" style="height:100%;background:rgba(160,130,100,.35);transition:width .5s ease"></div></div>
+<p id="qTxt" style="font-size:clamp(17px,4vw,22px);font-weight:400;line-height:2;max-width:440px;letter-spacing:.03em;white-space:pre-line"></p>
+<div style="margin-top:48px;margin-bottom:24px">
+<div style="display:flex;justify-content:space-between;max-width:360px;margin:0 auto 20px"><span style="font-size:10px;color:#a09080;font-family:'DM Sans',sans-serif">全くそう思わない</span><span style="font-size:10px;color:#a09080;font-family:'DM Sans',sans-serif">とてもそう思う</span></div>
+<div id="likertRow" style="display:flex;justify-content:center;align-items:center;gap:clamp(12px,3vw,24px)"></div>
+</div></div>
+
+<!-- LOADING -->
+<div class="ph" id="p-loading">
+<div class="hg-rock" style="width:56px;height:76px;position:relative;margin:0 auto">
+<div style="position:absolute;top:0;left:4px;right:4px;height:34px;border:1.5px solid rgba(160,130,100,.3);border-radius:4px 4px 50% 50%;overflow:hidden;background:rgba(255,255,255,.15)"><div class="sand-top" style="position:absolute;bottom:0;left:6px;right:6px;background:rgba(184,144,112,.45);border-radius:0 0 50% 50%"></div></div>
+<div class="sand-stream" style="position:absolute;top:33px;left:50%;margin-left:-1px;width:2px;height:10px;background:rgba(184,144,112,.5);border-radius:1px"></div>
+<div style="position:absolute;bottom:0;left:4px;right:4px;height:34px;border:1.5px solid rgba(160,130,100,.3);border-radius:50% 50% 4px 4px;overflow:hidden;background:rgba(255,255,255,.15)"><div class="sand-bot" style="position:absolute;bottom:0;left:6px;right:6px;background:rgba(184,144,112,.45);border-radius:50% 50% 0 0"></div></div>
+</div>
+<p style="font-size:15px;color:#8a7a6a;animation:breathe 2.5s ease-in-out infinite;margin-top:28px">あなたの時間を、算出しています</p>
+</div>
+
+<!-- RESULT -->
+<div class="ph" id="p-result" style="max-width:560px">
+<p class="ey" style="margin-bottom:24px">YOUR REMAINING TIME</p>
+<div id="resHourglass" style="position:relative;width:80px;height:120px;margin:0 auto 32px"></div>
+<div style="margin-bottom:8px"><span style="font-size:11px;color:#a09080;letter-spacing:.2em;font-family:'DM Sans',sans-serif">残り</span></div>
+<div class="num-pulse" id="bigNum" style="font-family:'Cormorant Garamond',serif;font-size:clamp(32px,10vw,56px);font-weight:300;line-height:1.2;letter-spacing:-.01em;margin-bottom:8px"></div>
+<div id="cdTimer" style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:300;color:#b09080;letter-spacing:.15em;margin-bottom:48px;height:28px"></div>
+<div id="statRow" style="display:flex;justify-content:center;gap:40px;margin-bottom:56px"></div>
+<div id="barSection" style="width:100%;margin-bottom:56px"></div>
+<div id="catScoreSection" style="width:100%;margin-bottom:40px"></div>
+<div id="adviceSection" style="width:100%;margin-bottom:56px"></div>
+<div id="actionBtns" style="display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:48px"></div>
+<p style="font-size:10px;color:#b0a090;margin-top:48px;line-height:2;text-align:center;font-family:'DM Sans',sans-serif">この結果は統計データとAIの推定に基づくもので、<br>医学的な正確性を保証するものではありません。</p>
+</div>
+</div>
+
+<script>
+/* ═══ CONFIG ═══ */
+const API = "";  // Same origin; change if Worker is on a different domain
+
+/* ═══ DATA ═══ */
+const CATS=[{id:"body",ja:"身体",en:"BODY",sub:"あなたの身体は、正直です。"},{id:"mind",ja:"心",en:"MIND",sub:"心の声に、耳を澄ませて。"},{id:"habit",ja:"習慣",en:"HABITS",sub:"毎日の選択が、あなたをつくる。"},{id:"bond",ja:"関係",en:"BONDS",sub:"人は、つながりの中で生きる。"},{id:"work",ja:"仕事",en:"WORK",sub:"働き方は、生き方そのもの。"},{id:"root",ja:"環境",en:"ROOTS",sub:"あなたを取り巻く世界のこと。"}];
+const Q=[
+["週に3回以上、\n意識的に身体を動かしている",1,1.4],["慢性的な痛みや不調を、\n見て見ぬふりしている",-1,1.2],["自分の身体を「道具」のように\n雑に扱っている",-1,1.3],["健康診断の結果を、\nきちんと確認している",1,1.1],["10年前と比べて、\n明らかに体力が落ちた",-1,1.1],["「まだ大丈夫」と\n身体の限界を無視しがちだ",-1,1.3],
+["自分の人生には、\n意味があると思える",1,1.5],["感情を押し殺して\n過ごすことが多い",-1,1.3],["「自分が好きだ」と\n素直に思える",1,1.4],["つらい時に「つらい」と\n言える相手がいる",1,1.3],["「もう頑張れない」と\n感じることが増えた",-1,1.4],["今の自分の精神状態に、\n点数をつけるなら高い方だ",1,1.2],
+["毎日6〜8時間、\n質の良い睡眠を取れている",1,1.5],["タバコを\n日常的に吸っている",-1,2.0],["お酒を\n週4日以上飲んでいる",-1,1.4],["加工食品やコンビニ食に\n頼ることが多い",-1,1.1],["「やめたいのにやめられない」\n習慣がある",-1,1.3],["深夜0時以降に寝ることが\n習慣になっている",-1,1.2],
+["心を完全に許せる人が、\n3人以上いる",1,1.5],["孤独を感じる夜が、\n月に何度もある",-1,1.4],["困った時に「助けて」と\n言える人がいる",1,1.3],["「自分は誰かに\n必要とされている」と感じる",1,1.5],["人間関係で傷つくのが怖くて、\n距離を置いてしまう",-1,1.2],["自分の葬儀に来てくれる人の顔が、\n思い浮かぶ",1,1.1],
+["仕事に、\n心からやりがいを感じている",1,1.3],["1日10時間以上働くことが、\n週に3日以上ある",-1,1.4],["仕事のために、健康や人間関係を\n犠牲にしている自覚がある",-1,1.5],["5年後の自分の姿が、\nポジティブに想像できる",1,1.3],["仕事以外に、時間を忘れて\n没頭できることがある",1,1.2],["「働くために生きている」と\n感じることがある",-1,1.4],
+["家族に80歳以上まで\n生きた人が複数いる",1,1.6],["家族にがん・心臓病・脳卒中の\n既往がある",-1,1.3],["経済的な不安が、\n常に頭の片隅にある",-1,1.2],["「生きがい」と呼べるものが、\n自分にはある",1,1.5],["今の生活を10年続けたいと思えるか、\n正直わからない",-1,1.3],["「いつか死ぬ」ということを、\n意識して日々を過ごしている",1,1.1]
+];
+const Q_ADV=[
+"週に3回、30分でも\n身体を動かす時間を作ってみてください","小さな不調でも放置せず、\n早めに受診する習慣を","身体を大切にすることは、\n自分を大切にすること。\n無理をしない日を作りましょう","年に1回は健康診断を受けて、\n数字で身体を知りましょう","体力の衰えを感じたら、\nまずは毎日10分の散歩から","「まだ大丈夫」は危険信号。\n休む勇気も強さです",
+"日々の中に「意味」を感じられる\n小さなことを見つけてみてください","感情を押し込めず、\n日記やメモに書き出すだけでも\n心が軽くなります","自分を好きになる練習を。\nまず今日、自分を1つ褒めてみてください","「つらい」と言える相手を\n1人でいいので見つけましょう","頑張りすぎのサイン。\n意識的に「何もしない時間」を\n作ってみてください","心の状態に目を向けている、\nそれだけで大きな一歩です",
+"毎日同じ時間に寝る習慣をつけるだけで、\n睡眠の質は大きく変わります","禁煙は寿命を最も大きく伸ばせる\n生活習慣の変化です。\nサポートを活用して","お酒の頻度を週2回に減らすだけでも、\n身体への負担は大幅に軽くなります","週に1〜2食、\n手作りの食事に置き換えてみてください","やめたい習慣は\n「代わりの行動」を決めると\n成功しやすくなります","深夜0時前に寝るリズムを\n1週間だけ試してみてください",
+"3人いなくても大丈夫。\nまず1人、心を開ける人を見つけましょう","孤独を感じた夜は、\n翌日誰かに連絡してみてください。\nそれだけで変わります","「助けて」と言えることは\n弱さではなく、信頼の証です","誰かに必要とされていないと感じたら、\nまず自分から人に関わってみて","傷つくことを恐れすぎず、\n小さな関わりから始めてみてください","大切な人のことを思い浮かべて、\n今日「ありがとう」を伝えてみてください",
+"やりがいは見つけるものではなく、\n育てるもの。\n小さな達成感を大切に","長時間労働は確実に寿命を縮めます。\n退勤時間を決めることから始めましょう","健康と人間関係を犠牲にする働き方は、\n長期的には仕事の成果も落とします","5年後を想像できなくても大丈夫。\nまず3ヶ月後の小さな目標を立ててみて","仕事以外に没頭できることを\n1つ見つけてみてください","「生きるために働く」へ。\n週1日は完全に仕事から離れる日を\n作りましょう",
+"遺伝は変えられませんが、\n生活習慣で十分カバーできます","家族歴がある方は定期検診を特に大切に。\n早期発見が鍵です","経済的不安は、\nまず月の支出を把握することから。\n小さな備えが安心を生みます","「生きがい」は大きなものでなくて良い。\n小さな楽しみを育ててみてください","今の生活を変えたいなら、\nまず1つだけ小さな変化を\n起こしてみてください","死を意識することは、\n今をより大切に生きることに\nつながります"
+];
+const TQ=36,QPC=6;
+
+/* ═══ STATE ═══ */
+let S={age:"",gen:"",ci:0,qi:0,ans:{},res:null,scores:[],resultId:null};
+let timers=[];
+
+function clearTimers(){timers.forEach(t=>clearInterval(t));timers=[]}
+
+/* ═══ ENGINE ═══ */
+function calcLE(age,gen,sc){
+  const b=gen==="男性"?81.5:gen==="女性"?87.6:84.5;
+  const mx=[4.5,4,6,4,3.5,3.5];let a=0;
+  for(let c=0;c<6;c++)a+=((sc[c]-4)/3)*mx[c];
+  a*=(age<30?1.15:age<50?1:age<65?.85:.7);
+  const e=Math.max(Math.round((b+a)*10)/10,age+1);
+  const yr=Math.round((e-age)*10)/10;
+  return{estimatedAge:e,remainYears:yr,remainDays:Math.round(yr*365.25)};
+}
+function compScores(ans){
+  const s=Array(6).fill(0),c=Array(6).fill(0);
+  for(let i=0;i<TQ;i++){if(ans[i]==null)continue;const ci=Math.floor(i/QPC),[,d,w]=Q[i];s[ci]+=(d===1?ans[i]:8-ans[i])*w;c[ci]+=w;}
+  return s.map((v,i)=>c[i]>0?Math.round((v/c[i])*100)/100:4);
+}
+
+/* ═══ PHASE NAV ═══ */
+function go(n){
+  document.querySelectorAll('.ph').forEach(e=>{e.classList.remove('on');e.style.display='none'});
+  const el=document.getElementById('p-'+n);
+  if(el){el.style.display='flex';void el.offsetWidth;el.classList.add('on')}
+  const tb=document.getElementById('topBar');
+  tb.style.display=(n==='question'||n==='catIntro')?'block':'none';
+  setBg(n==='question'||n==='catIntro'?'blobs':'ambient');
+  if(n==='catIntro')renderCatIntro();
+  if(n==='question')renderQ();
+  if(n==='result')renderResult();
+}
+
+function setBg(type){
+  const el=document.getElementById('ambientBg');
+  if(type==='blobs'){
+    el.innerHTML=[{s:280,x:'10%',y:'15%',d:'0s',du:'25s'},{s:220,x:'65%',y:'10%',d:'3s',du:'20s'},{s:340,x:'40%',y:'55%',d:'6s',du:'30s'},{s:180,x:'80%',y:'60%',d:'2s',du:'22s'},{s:260,x:'20%',y:'70%',d:'8s',du:'28s'}].map((b,i)=>`<div class="org-blob" style="position:absolute;width:${b.s}px;height:${b.s}px;left:${b.x};top:${b.y};background:radial-gradient(ellipse at 40% 40%,rgba(184,160,130,${.04+i*.008}) 0%,transparent 70%);border-radius:40% 60% 55% 45%/50% 40% 60% 50%;animation-delay:${b.d};animation-duration:${b.du};filter:blur(2px)"></div>`).join('');
+  } else {
+    el.innerHTML=[0,1,2].map(i=>`<div style="position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(200,170,130,${.04+i*.015}) 0%,transparent 70%);width:${300+i*150}px;height:${300+i*150}px;left:${10+i*30}%;top:${5+(i%2)*40}%;animation:amb ${14+i*5}s ease-in-out infinite;animation-delay:${i*3}s"></div>`).join('');
+  }
+}
+
+/* ═══ PROFILE ═══ */
+function selG(btn,g){document.querySelectorAll('.gb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');S.gen=g;chk()}
+function chk(){S.age=document.getElementById('iAge').value;document.getElementById('bStart').disabled=!(S.age&&S.gen)}
+document.getElementById('iAge').addEventListener('input',chk);
+function startQ(){S.ci=0;S.qi=0;S.ans={};go('catIntro')}
+
+/* ═══ CAT INTRO ═══ */
+function renderCatIntro(){
+  const c=CATS[S.ci];
+  document.getElementById('catN').textContent=`${S.ci+1} / 6`;
+  document.getElementById('catJ').textContent=c.ja;
+  document.getElementById('catE').textContent=c.en;
+  document.getElementById('catS').textContent=c.sub;
+  upProg();
+}
+
+/* ═══ QUESTION ═══ */
+function renderQ(){
+  const c=CATS[S.ci],qc=S.qi%QPC;
+  document.getElementById('qCat').textContent=c.en;
+  document.getElementById('qNum').textContent=`${qc+1} / 6`;
+  document.getElementById('qBar').style.width=`${((qc+1)/QPC)*100}%`;
+  document.getElementById('qTxt').textContent=Q[S.qi][0];
+  upProg();
+  const row=document.getElementById('likertRow');
+  row.innerHTML='';
+  for(let i=0;i<7;i++){
+    const b=document.createElement('button');
+    b.className='lk';
+    b.onclick=()=>handleAns(i+1,b);
+    row.appendChild(b);
+  }
+}
+function upProg(){document.getElementById('topBarFill').style.width=`${(Object.keys(S.ans).length/TQ)*100}%`}
+
+function handleAns(val,btn){
+  S.ans[S.qi]=val;
+  btn.classList.add('sel');
+  setTimeout(()=>{
+    if(S.qi<TQ-1){
+      const nq=S.qi+1,nc=Math.floor(nq/QPC);
+      S.qi=nq;
+      if(nc!==S.ci){S.ci=nc;go('catIntro')}else go('question');
+    } else finish();
+  },250);
+}
+
+/* ═══ FINISH ═══ */
+async function finish(){
+  go('loading');
+  S.scores=compScores(S.ans);
+  const age=parseInt(S.age)||30;
+  S.res=calcLE(age,S.gen,S.scores);
+  // Save to D1
+  try{
+    const r=await fetch(API+'/api/save-result',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({age,gender:S.gen,estimatedAge:S.res.estimatedAge,remainDays:S.res.remainDays,remainYears:S.res.remainYears,catScores:S.scores})});
+    const d=await r.json();
+    if(d.id) S.resultId=d.id;
+  }catch(e){console.warn('Save failed:',e)}
+  setTimeout(()=>go('result'),1200);
+}
+
+/* ═══ RESULT ═══ */
+function renderResult(){
+  clearTimers();
+  const res=S.res;if(!res)return;
+  const age=parseInt(S.age)||30;
+  const sc=S.scores;
+
+  // Hourglass
+  renderHourglass();
+
+  // Count-up then live countdown
+  const tgt=res.remainDays,dur=3000,st=Date.now();
+  const bigEl=document.getElementById('bigNum');
+  const cdEl=document.getElementById('cdTimer');
+  let cdStarted=false;
+
+  const cuId=setInterval(()=>{
+    const p=Math.min((Date.now()-st)/dur,1);
+    const d=Math.round((1-Math.pow(1-p,4))*tgt);
+    const y=Math.floor(d/365.25),m=Math.floor((d-y*365.25)/30.44),dy=Math.round(d-y*365.25-m*30.44);
+    bigEl.innerHTML=`<span>${y}</span><span style="font-size:.45em;font-weight:400;color:#8a7a6a;margin:0 4px">年</span><span>${m}</span><span style="font-size:.45em;font-weight:400;color:#8a7a6a;margin:0 4px">ヶ月</span><span>${Math.max(dy,0)}</span><span style="font-size:.45em;font-weight:400;color:#8a7a6a;margin:0 4px">日</span>`;
+    if(p>=1)clearInterval(cuId);
+  },16);
+  timers.push(cuId);
+
+  setTimeout(()=>{
+    const end=new Date();end.setDate(end.getDate()+res.remainDays);
+    const tick=()=>{
+      const diff=end-new Date();if(diff<=0)return;
+      const ts=Math.floor(diff/1000);
+      const td=Math.floor(ts/86400),y=Math.floor(td/365.25),m=Math.floor((td-y*365.25)/30.44),dy=Math.round(td-y*365.25-m*30.44);
+      bigEl.innerHTML=`<span>${y}</span><span style="font-size:.45em;font-weight:400;color:#8a7a6a;margin:0 4px">年</span><span>${m}</span><span style="font-size:.45em;font-weight:400;color:#8a7a6a;margin:0 4px">ヶ月</span><span>${Math.max(dy,0)}</span><span style="font-size:.45em;font-weight:400;color:#8a7a6a;margin:0 4px">日</span>`;
+      const h=Math.floor((ts%86400)/3600),mi=Math.floor((ts%3600)/60),s=ts%60;
+      if(!cdStarted){cdStarted=true;cdEl.className='cd-fall'}
+      cdEl.innerHTML=`${String(h).padStart(2,'0')}<span style="opacity:.4;margin:0 2px">:</span>${String(mi).padStart(2,'0')}<span style="opacity:.4;margin:0 2px">:</span>${String(s).padStart(2,'0')}`;
+    };
+    tick();const cdId=setInterval(tick,1000);timers.push(cdId);
+  },3500);
+
+  // Stats
+  document.getElementById('statRow').innerHTML=`
+    <div style="text-align:center"><p style="font-size:10px;color:#a09080;letter-spacing:.1em;margin:0 0 4px">推定寿命</p><p style="font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:500;margin:0">${res.estimatedAge}<span style="font-size:13px;font-weight:300;margin-left:2px">歳</span></p></div>
+    <div style="width:1px;background:rgba(160,130,100,.15)"></div>
+    <div style="text-align:center"><p style="font-size:10px;color:#a09080;letter-spacing:.1em;margin:0 0 4px">現在</p><p style="font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:500;margin:0">${age}<span style="font-size:13px;font-weight:300;margin-left:2px">歳</span></p></div>`;
+
+  // Bar
+  renderBar(res);
+
+  // Category scores
+  let catH='<p style="font-size:10px;color:#a09080;letter-spacing:.15em;margin-bottom:20px;text-align:center">CATEGORY SCORES</p><div style="display:grid;gap:14px">';
+  CATS.forEach((c,ci)=>{const s=sc[ci]||4,pct=((s-1)/6)*100;
+    catH+=`<div style="display:grid;grid-template-columns:48px 1fr 32px;align-items:center;gap:12px"><span style="font-size:12px;color:#6a5a4a;text-align:right">${c.ja}</span><div style="height:6px;background:rgba(160,130,100,.08);border-radius:3px;overflow:hidden"><div class="sc-fill" style="height:100%;width:${pct}%;background:${pct>60?'linear-gradient(90deg,#c4a07a,#a07855)':pct>35?'linear-gradient(90deg,#d4b88a,#c4a07a)':'linear-gradient(90deg,#d49a8a,#c47a6a)'};border-radius:3px"></div></div><span style="font-size:11px;color:#a09080;font-family:'Cormorant Garamond',serif">${s.toFixed(1)}</span></div>`;
+  });
+  catH+='</div>';
+  document.getElementById('catScoreSection').innerHTML=catH;
+
+  // Advice
+  renderAdvice();
+
+  // Actions
+  const shareUrl=S.resultId?window.location.origin+'/result/'+S.resultId:'';
+  document.getElementById('actionBtns').innerHTML=`
+    ${shareUrl?`<button class="bp" onclick="shareResult()">結果をシェアする</button>`:'<button class="bp" onclick="shareImage()">結果を画像でシェア</button>'}
+    <button style="padding:10px 24px;background:transparent;color:#a09080;border:none;font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(160,130,100,.3);text-underline-offset:4px" onclick="restart()">もう一度やり直す</button>`;
+}
+
+/* ═══ HOURGLASS (result) ═══ */
+function renderHourglass(){
+  const el=document.getElementById('resHourglass');
+  let sandLvl=100,flipped=false;
+  function draw(){
+    el.innerHTML=`<div style="position:absolute;top:0;left:8px;right:8px;height:52px;border:1.5px solid rgba(160,130,100,.25);border-radius:6px 6px 50% 50%;overflow:hidden;background:rgba(255,255,255,.12)"><div style="position:absolute;bottom:0;left:8px;right:8px;height:${sandLvl*.4}px;background:linear-gradient(180deg,rgba(200,170,130,.35),rgba(184,144,112,.5));border-radius:0 0 50% 50%;transition:height .3s ease"></div></div><div class="sand-stream-r" style="position:absolute;top:50px;left:50%;margin-left:-1px;width:2px;height:18px;background:${sandLvl>10?'rgba(184,144,112,.45)':'transparent'};border-radius:1px;transition:background .5s ease"></div><div style="position:absolute;bottom:0;left:8px;right:8px;height:52px;border:1.5px solid rgba(160,130,100,.25);border-radius:50% 50% 6px 6px;overflow:hidden;background:rgba(255,255,255,.12)"><div style="position:absolute;bottom:0;left:8px;right:8px;height:${(100-sandLvl)*.4}px;background:linear-gradient(0deg,rgba(184,144,112,.5),rgba(200,170,130,.35));border-radius:50% 50% 0 0;transition:height .3s ease"></div></div>`;
+  }
+  draw();
+  const id=setInterval(()=>{
+    sandLvl-=.3;
+    if(sandLvl<=2){
+      el.classList.add('hg-flip');
+      setTimeout(()=>{el.classList.remove('hg-flip');sandLvl=100;draw()},900);
+      sandLvl=2;
+    }
+    draw();
+  },100);
+  timers.push(id);
+}
+
+/* ═══ BAR (6 flicker + fade, left to right) ═══ */
+function renderBar(res){
+  const total=Math.ceil(res.remainYears);
+  let html=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span style="font-size:10px;color:#a09080;letter-spacing:.1em">あなたの残り時間</span><span style="font-size:10px;color:#a09080">${total}年分</span></div><div id="barBlocks" style="display:flex;gap:2px;margin-bottom:8px">`;
+  for(let i=0;i<total;i++){
+    const intensity=(.5+((total-i)/total)*.5).toFixed(2);
+    html+=`<div id="bb${i}" style="flex:1;height:18px;border-radius:2px;background:rgba(184,144,112,${intensity});opacity:1;transition:all .2s ease"></div>`;
+  }
+  html+=`</div><div style="display:flex;justify-content:space-between"><span id="barLeft" style="font-size:9px;color:#b09080">今</span><span style="font-size:9px;color:#a09080">${res.estimatedAge}歳</span></div>`;
+  document.getElementById('barSection').innerHTML=html;
+
+  // Animate: left to right dissolve
+  let pos=0,tick=0;
+  setTimeout(()=>{
+    const id=setInterval(()=>{
+      if(pos>=total){clearInterval(id);return}
+      const bl=document.getElementById('bb'+pos);
+      if(!bl){clearInterval(id);return}
+      tick++;
+      if(tick<=6){
+        bl.style.opacity=tick%2===0?'0.25':'0.85';
+      }else if(tick===7){
+        bl.style.opacity='0.15';
+        bl.style.transition='all 0.5s ease-out';
+      }else{
+        bl.style.opacity='0.03';
+        bl.style.background='rgba(200,180,160,0.04)';
+        tick=0;pos++;
+        if(pos>total*.7){
+          const lbl=document.getElementById('barLeft');
+          if(lbl){lbl.style.color='#c47a6a';lbl.textContent='⚠ 残りわずか'}
+        }
+      }
+    },200);
+    timers.push(id);
+  },2500);
+}
+
+/* ═══ ADVICE ═══ */
+function renderAdvice(){
+  if(Object.keys(S.ans).length===0){document.getElementById('adviceSection').innerHTML='';return}
+  const qsc=[];
+  for(let i=0;i<TQ;i++){if(S.ans[i]==null)continue;const[,d]=Q[i];const n=d===1?S.ans[i]:8-S.ans[i];qsc.push({qi:i,n,ci:Math.floor(i/QPC)})}
+  qsc.sort((a,b)=>a.n-b.n);
+  const picked=[],used=new Set();
+  for(const q of qsc){if(picked.length>=2)break;if(picked.length===1&&used.has(q.ci))continue;picked.push(q);used.add(q.ci)}
+  if(picked.length<2)for(const q of qsc){if(picked.length>=2)break;if(!picked.includes(q)){picked.push(q);break}}
+  if(!picked.length){document.getElementById('adviceSection').innerHTML='';return}
+  let h='<p style="font-size:10px;color:#a09080;letter-spacing:.15em;margin-bottom:20px;text-align:center">寿命を伸ばすために</p><div style="display:grid;gap:12px">';
+  picked.forEach(p=>{
+    const sc=S.scores[p.ci];
+    h+=`<div style="background:rgba(255,255,255,.35);border-radius:14px;padding:20px 22px;border:1px solid rgba(160,130,100,.08)"><div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><span style="font-size:10px;color:#fff;background:${sc<3.5?'#c47a6a':'#c4a07a'};padding:2px 8px;border-radius:20px;font-family:'DM Sans',sans-serif">${CATS[p.ci].ja} ${sc.toFixed(1)}</span><span style="font-size:10px;color:#b09080;font-family:'DM Sans',sans-serif">改善で寿命が伸びる可能性</span></div><p style="font-size:14px;line-height:2;color:#3a2e24;white-space:pre-line;margin:0">${Q_ADV[p.qi]}</p></div>`;
+  });
+  h+='</div>';
+  document.getElementById('adviceSection').innerHTML=h;
+}
+
+/* ═══ SHARE ═══ */
+async function shareResult(){
+  const url=window.location.origin+'/result/'+S.resultId;
+  const text='私の寿命を調べたら驚きの結果に...\nあなたも調べてみて\n\n'+url;
+  if(navigator.share){try{await navigator.share({title:'Life Timer',text:'私の寿命を調べたら驚きの結果に...',url});return}catch{}}
+  try{await navigator.clipboard.writeText(text)}catch{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta)}
+  alert('リンクをコピーしました！');
+}
+
+async function shareImage(){
+  // Canvas fallback (same as before)
+  alert('画像シェアは準備中です');
+}
+
+function restart(){
+  clearTimers();
+  S={age:"",gen:"",ci:0,qi:0,ans:{},res:null,scores:[],resultId:null};
+  document.getElementById('iAge').value='';
+  document.querySelectorAll('.gb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('bStart').disabled=true;
+  go('intro');
+}
+
+/* ═══ SHARED RESULT LOADER ═══ */
+async function loadSharedResult(){
+  const path=window.location.pathname;
+  const match=path.match(/^\/result\/([a-z0-9]+)$/);
+  if(!match)return false;
+  try{
+    const r=await fetch(API+'/api/result/'+match[1]);
+    if(!r.ok)return false;
+    const d=await r.json();
+    S.age=String(d.age);
+    S.gen=d.gender;
+    S.res={estimatedAge:d.estimatedAge,remainDays:d.remainDays,remainYears:d.remainYears};
+    S.scores=d.catScores;
+    S.resultId=match[1];
+    go('result');
+    // Add "自分も試してみる" button
+    const btns=document.getElementById('actionBtns');
+    btns.innerHTML=`
+      <button class="bp" onclick="shareResult()">結果をシェアする</button>
+      <button class="bp" style="background:transparent;color:#2a2420;border:1.5px solid #2a2420" onclick="restart()">自分も試してみる</button>`;
+    return true;
+  }catch{return false}
+}
+
+/* ═══ INIT ═══ */
+(async()=>{
+  const loaded=await loadSharedResult();
+  if(!loaded){setBg('ambient');go('intro')}
+})();
+</script>
+</body>
+</html>
